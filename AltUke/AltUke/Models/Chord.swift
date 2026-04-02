@@ -40,14 +40,11 @@ enum ChordType: String, CaseIterable, Codable, Identifiable {
 }
 
 struct Chord: Identifiable, Equatable, Hashable {
-    let id: UUID
     let root: Pitch
     let type: ChordType
 
-    init(root: Pitch, type: ChordType) {
-        self.id = UUID()
-        self.root = root
-        self.type = type
+    var id: String {
+        "\(root.rawValue)-\(type.rawValue)"
     }
 
     var displayName: String {

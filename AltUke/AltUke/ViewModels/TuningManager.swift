@@ -15,8 +15,6 @@ final class TuningManager {
         }
     }
 
-    var isPro: Bool = false
-
     var customTunings: [Tuning] = [] {
         didSet {
             saveCustomTunings()
@@ -52,6 +50,7 @@ final class TuningManager {
 
     func deleteCustomTuning(_ tuning: Tuning) {
         customTunings.removeAll { $0.id == tuning.id }
+
         if currentTuning.id == tuning.id {
             currentTuning = builtInTunings[0]
         }
@@ -67,6 +66,7 @@ final class TuningManager {
               let tuning = allTunings.first(where: { $0.id == id }) else {
             return
         }
+
         currentTuning = tuning
     }
 
@@ -77,10 +77,20 @@ final class TuningManager {
     }
 
     private func loadCustomTunings() {
-        guard let data = UserDefaults.standard.data(forKey: "customTunings"),
-              let tunings = try? JSONDecoder().decode([Tuning].self, from: data) else {
+        guard let data = UserDefaults.standard.data(forKey: "customTunings") else {
             return
         }
-        customTunings = tunings
+
+        do {
+            let tunings = try JSONDecoder().decode([Tuning].self, from: data)
+            customTunings = tunings.filter { tuning in
+                tuning.strings.count == 4
+                    && !tuning.isBuiltIn
+                    && !tuning.name.trimmingCharacters(in: .whitespaces).isEmpty
+                    && tuning.name.count <= 50
+            }
+        } catch {
+            customTunings = []
+        }
     }
 }

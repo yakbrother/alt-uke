@@ -23,9 +23,14 @@ struct ChordDetailView: View {
             }
             .padding()
         }
+        .gothicBackground()
         .navigationTitle(chord.displayName)
         .navigationBarTitleDisplayMode(.inline)
+        .gothicToolbar()
         .onAppear {
+            generateShapes()
+        }
+        .onChange(of: tuningManager.isLowG) {
             generateShapes()
         }
     }
@@ -34,14 +39,15 @@ struct ChordDetailView: View {
         VStack(spacing: 12) {
             Image(systemName: "questionmark.circle")
                 .font(.largeTitle)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GothicTheme.Colors.ivorySecondary)
 
             Text("No playable shapes found")
-                .font(.headline)
+                .font(GothicTheme.Typography.sectionHeader)
+                .foregroundStyle(GothicTheme.Colors.ivory)
 
             Text("This chord may not be playable in this tuning within the first 5 frets.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(GothicTheme.Colors.ivorySecondary)
                 .multilineTextAlignment(.center)
         }
         .padding(.vertical, 40)
@@ -69,40 +75,47 @@ struct ChordDetailView: View {
                     selectedIndex = index
                 } label: {
                     Circle()
-                        .fill(selectedIndex == index ? Color.accentColor : Color.gray.opacity(0.3))
+                        .fill(selectedIndex == index ? GothicTheme.Colors.gold : GothicTheme.Colors.ivorySecondary.opacity(0.3))
                         .frame(width: 10, height: 10)
                 }
             }
 
             if shapes.count > 5 {
                 Text("+\(shapes.count - 5)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(GothicTheme.Typography.caption)
+                    .foregroundStyle(GothicTheme.Colors.ivorySecondary)
             }
         }
     }
 
     private var chordInfoSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let safeIndex = min(selectedIndex, shapes.count - 1)
+
+        return VStack(alignment: .leading, spacing: 12) {
             Text("Chord Tones")
-                .font(.headline)
+                .font(GothicTheme.Typography.sectionHeader)
+                .foregroundStyle(GothicTheme.Colors.ivory)
 
             HStack(spacing: 12) {
                 ForEach(chord.chordTones, id: \.self) { pitch in
                     Text(pitch.displayName)
-                        .font(.subheadline.weight(.medium))
+                        .font(GothicTheme.Typography.label)
+                        .foregroundStyle(GothicTheme.Colors.gold)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 6)
-                        .background(Color(UIColor.secondarySystemGroupedBackground))
+                        .background(GothicTheme.Colors.surfaceElevated)
                         .clipShape(Capsule())
+                        .overlay(
+                            Capsule()
+                                .stroke(GothicTheme.Colors.goldDark.opacity(0.3), lineWidth: 0.5)
+                        )
                 }
             }
 
             if !shapes.isEmpty {
-                let shape = shapes[selectedIndex]
+                let shape = shapes[safeIndex]
 
-                Divider()
-                    .padding(.vertical, 8)
+                GothicDivider()
 
                 HStack {
                     InfoItem(label: "Frets", value: shape.frets.map(String.init).joined(separator: "-"))
@@ -114,8 +127,7 @@ struct ChordDetailView: View {
             }
         }
         .padding()
-        .background(Color(UIColor.secondarySystemGroupedBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .gothicCard()
     }
 
     private func generateShapes() {
@@ -135,11 +147,12 @@ struct InfoItem: View {
     var body: some View {
         VStack(spacing: 4) {
             Text(label)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                .font(GothicTheme.Typography.caption)
+                .foregroundStyle(GothicTheme.Colors.ivorySecondary)
 
             Text(value)
-                .font(.subheadline.weight(.medium))
+                .font(GothicTheme.Typography.label)
+                .foregroundStyle(GothicTheme.Colors.ivory)
         }
     }
 }

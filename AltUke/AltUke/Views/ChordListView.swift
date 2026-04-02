@@ -19,7 +19,9 @@ struct ChordListView: View {
             }
             .padding()
         }
+        .gothicBackground()
         .navigationTitle(tuning.name)
+        .gothicToolbar()
         .onAppear {
             tuningManager.selectTuning(tuning)
         }
@@ -33,15 +35,25 @@ struct ChordListView: View {
                         selectedChordType = type
                     } label: {
                         Text(type.rawValue)
-                            .font(.subheadline.weight(.medium))
+                            .font(GothicTheme.Typography.label)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
                             .background(
                                 selectedChordType == type ?
-                                    Color.accentColor : Color(UIColor.secondarySystemGroupedBackground)
+                                    GothicTheme.Colors.gold : GothicTheme.Colors.surface
                             )
-                            .foregroundStyle(selectedChordType == type ? .white : .primary)
+                            .foregroundStyle(
+                                selectedChordType == type ?
+                                    GothicTheme.Colors.background : GothicTheme.Colors.ivory
+                            )
                             .clipShape(Capsule())
+                            .overlay(
+                                Capsule()
+                                    .stroke(
+                                        GothicTheme.Colors.goldDark.opacity(selectedChordType == type ? 0 : 0.3),
+                                        lineWidth: 0.5
+                                    )
+                            )
                     }
                 }
             }
@@ -56,13 +68,17 @@ struct ChordListView: View {
                 NavigationLink(destination: ChordDetailView(chord: chord, tuning: tuning)) {
                     VStack(spacing: 4) {
                         Text(chord.displayName)
-                            .font(.headline)
-                            .foregroundStyle(.primary)
+                            .font(.system(.headline, design: .serif))
+                            .foregroundStyle(GothicTheme.Colors.ivory)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
-                    .background(Color(UIColor.secondarySystemGroupedBackground))
+                    .background(GothicTheme.Colors.surface)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(GothicTheme.Colors.goldDark.opacity(0.2), lineWidth: 0.5)
+                    )
                 }
             }
         }

@@ -2,7 +2,9 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(TuningManager.self) private var tuningManager
+    @Environment(StoreManager.self) private var storeManager
     @State private var showingProUpgrade = false
+    @State private var showingCustomTuning = false
 
     var body: some View {
         @Bindable var manager = tuningManager
@@ -16,18 +18,34 @@ struct HomeView: View {
                 proSection
             }
             .listStyle(.insetGrouped)
-            .navigationTitle("AltUke")
+            .scrollContentBackground(.hidden)
+            .gothicBackground()
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("AltUke")
+                        .font(GothicTheme.Typography.appTitle)
+                        .foregroundStyle(GothicTheme.Colors.gold)
+                }
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Toggle(isOn: $manager.isLowG) {
                         Text("Low G")
-                            .fontWeight(.medium)
+                            .font(GothicTheme.Typography.caption)
+                            .foregroundStyle(GothicTheme.Colors.ivory)
                     }
                     .toggleStyle(.switch)
+                    .tint(GothicTheme.Colors.gold)
                 }
             }
+            .gothicToolbar()
+            .listRowSpacing(4)
+            .listSectionSeparator(.hidden)
             .sheet(isPresented: $showingProUpgrade) {
                 ProUpgradeView()
+            }
+            .sheet(isPresented: $showingCustomTuning) {
+                CustomTuningView()
             }
         }
     }
@@ -35,16 +53,29 @@ struct HomeView: View {
     private var heroSection: some View {
         Section {
             VStack(spacing: 20) {
-                HStack(spacing: 15) {
-                    ForEach(Array(tuningManager.currentNotes.enumerated()), id: \.offset) { _, note in
-                        StringDisplay(note: note)
+                ZStack {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [GothicTheme.Colors.deepPurple.opacity(0.15), .clear],
+                                center: .center,
+                                startRadius: 20,
+                                endRadius: 120
+                            )
+                        )
+                        .frame(width: 240, height: 240)
+
+                    HStack(spacing: 15) {
+                        ForEach(Array(tuningManager.currentNotes.enumerated()), id: \.offset) { _, note in
+                            StringDisplay(note: note)
+                        }
                     }
                 }
                 .padding(.vertical, 10)
 
                 Text(tuningManager.currentTuning.name)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(.system(.footnote, design: .serif))
+                    .foregroundStyle(GothicTheme.Colors.ivorySecondary)
             }
             .frame(maxWidth: .infinity)
             .listRowBackground(Color.clear)
@@ -53,14 +84,14 @@ struct HomeView: View {
     }
 
     private var presetsSection: some View {
-        Section(header: Text("Presets")) {
+        Section {
             ForEach(BuiltInTunings.all) { tuning in
                 NavigationLink(destination: ChordListView(tuning: tuning)) {
                     tuningRow(tuning)
                 }
                 .listRowBackground(
                     tuningManager.currentTuning.id == tuning.id ?
-                        Color.accentColor.opacity(0.1) : nil
+                        GothicTheme.Colors.gold.opacity(0.12) : GothicTheme.Colors.surface
                 )
             }
 
@@ -70,7 +101,7 @@ struct HomeView: View {
                 }
                 .listRowBackground(
                     tuningManager.currentTuning.id == tuning.id ?
-                        Color.accentColor.opacity(0.1) : nil
+                        GothicTheme.Colors.gold.opacity(0.12) : GothicTheme.Colors.surface
                 )
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                     Button(role: .destructive) {
@@ -78,9 +109,13 @@ struct HomeView: View {
                     } label: {
                         Label("Delete", systemImage: "trash")
                     }
+                    .tint(GothicTheme.Colors.bloodRed)
                 }
             }
+        } header: {
+            GothicSectionHeader(title: "Tunings", icon: "music.note")
         }
+        .listRowSeparatorTint(GothicTheme.Colors.goldDark.opacity(0.15))
     }
 
     private func tuningRow(_ tuning: Tuning) -> some View {
@@ -88,22 +123,23 @@ struct HomeView: View {
             Image(systemName: tuning.icon)
                 .font(.system(size: 18, weight: .medium))
                 .frame(width: 30)
-                .foregroundStyle(.blue)
+                .foregroundStyle(GothicTheme.Colors.gold)
 
             VStack(alignment: .leading) {
                 Text(tuning.name)
-                    .font(.headline)
+                    .font(.system(.headline, design: .serif))
+                    .foregroundStyle(GothicTheme.Colors.ivory)
 
                 Text(tuning.notesString)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(GothicTheme.Typography.caption)
+                    .foregroundStyle(GothicTheme.Colors.ivorySecondary)
             }
 
             Spacer()
 
             if tuningManager.currentTuning.id == tuning.id {
                 Image(systemName: "checkmark")
-                    .foregroundStyle(.accentColor)
+                    .foregroundStyle(GothicTheme.Colors.gold)
             }
         }
         .contentShape(Rectangle())
@@ -115,8 +151,8 @@ struct HomeView: View {
     private var proSection: some View {
         Section {
             Button {
-                if tuningManager.isPro {
-                    // Navigate to custom tuning
+                if storeManager.isPro {
+                    showingCustomTuning = true
                 } else {
                     showingProUpgrade = true
                 }
@@ -125,34 +161,36 @@ struct HomeView: View {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: 18, weight: .medium))
                         .frame(width: 30)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(GothicTheme.Colors.deepPurple)
 
                     VStack(alignment: .leading) {
                         Text("Custom Tuning")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
+                            .font(.system(.headline, design: .serif))
+                            .foregroundStyle(GothicTheme.Colors.ivory)
 
                         Text("Tap to create your own")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(GothicTheme.Typography.caption)
+                            .foregroundStyle(GothicTheme.Colors.ivorySecondary)
                     }
 
                     Spacer()
 
-                    if !tuningManager.isPro {
+                    if !storeManager.isPro {
                         HStack(spacing: 4) {
-                            Image(systemName: "lock.fill")
+                            Image(systemName: "crown.fill")
                                 .font(.caption2)
 
                             Text("PRO")
                                 .font(.caption2.weight(.bold))
                         }
+                        .foregroundStyle(GothicTheme.Colors.gold)
                         .padding(6)
-                        .background(.thinMaterial)
+                        .background(GothicTheme.Colors.deepPurple.opacity(0.8))
                         .clipShape(Capsule())
                     }
                 }
             }
+            .listRowBackground(GothicTheme.Colors.surface)
         }
     }
 }
@@ -160,4 +198,5 @@ struct HomeView: View {
 #Preview {
     HomeView()
         .environment(TuningManager())
+        .environment(StoreManager())
 }

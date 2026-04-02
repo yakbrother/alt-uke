@@ -14,10 +14,11 @@ struct Note: Equatable, Hashable, Codable {
 
     func transposed(by semitones: Int) -> Note {
         let totalSemitones = pitch.rawValue + semitones
-        let newOctave = octave + totalSemitones / 12
-        let newPitchValue = totalSemitones % 12
-        let normalizedPitch = newPitchValue < 0 ? newPitchValue + 12 : newPitchValue
-        let newPitch = Pitch(rawValue: normalizedPitch) ?? .c
+        let newPitchValue = ((totalSemitones % 12) + 12) % 12
+        let newOctave = octave + (totalSemitones >= 0
+            ? totalSemitones / 12
+            : (totalSemitones - 11) / 12)
+        let newPitch = Pitch(rawValue: newPitchValue) ?? .c
 
         return Note(pitch: newPitch, octave: newOctave)
     }
