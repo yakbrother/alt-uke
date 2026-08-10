@@ -126,7 +126,7 @@ struct ProUpgradeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .shadow(color: GothicTheme.Colors.gold.opacity(0.3), radius: 8, x: 0, y: 4)
             }
-            .disabled(isPurchasing || storeManager.isLoading)
+            .disabled(isPurchasing || storeManager.isLoading || storeManager.products.isEmpty)
 
             Button("Restore Purchases") {
                 restorePurchases()
@@ -146,6 +146,10 @@ struct ProUpgradeView: View {
 
     private func purchasePro() {
         guard let product = storeManager.products.first else {
+            errorMessage = storeManager.productLoadFailed
+                ? "Couldn't reach the App Store. Please check your connection and try again."
+                : "Unable to load purchase options. Please try again in a moment."
+
             return
         }
 

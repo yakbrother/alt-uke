@@ -7,11 +7,13 @@ final class StoreManager {
     private(set) var products: [Product] = []
     private(set) var purchasedProductIDs: Set<String> = []
     private(set) var isLoading = false
+    private(set) var productLoadFailed = false
+    private(set) var hasResolvedEntitlements = false
 
     static let proProductID = "com.altuke.pro"
     private let productIDs = [StoreManager.proProductID]
 
-    private var transactionListener: Task<Void, Never>?
+    @ObservationIgnored private var transactionListener: Task<Void, Never>?
 
     var isPro: Bool {
         purchasedProductIDs.contains(Self.proProductID)
@@ -26,12 +28,19 @@ final class StoreManager {
         }
     }
 
+    deinit {
+        transactionListener?.cancel()
+    }
+
     func loadProducts() async {
         isLoading = true
+        productLoadFailed = false
 
         do {
             products = try await Product.products(for: productIDs)
         } catch {
+            productLoadFailed = true
+
             #if DEBUG
             print("Failed to load products: \(error)")
             #endif
@@ -66,6 +75,8 @@ final class StoreManager {
     }
 
     private func updatePurchasedProducts() async {
+        defer { hasResolvedEntitlements = true }
+
         var validIDs: Set<String> = []
 
         for await result in Transaction.currentEntitlements {
@@ -79,11 +90,19 @@ final class StoreManager {
         purchasedProductIDs = validIDs
     }
 
-    private nonisolated func listenForTransactions() -> Task<Void, Never> {
-        Task.detached { [weak self] in
+    private func listenForTransactions() -> Task<Void, Never> {
+        Task { [weak self] in
             for await result in Transaction.updates {
+                if Task.isCancelled {
+                    return
+                }
+
+                guard let self else {
+                    return
+                }
+
                 if case .verified(let transaction) = result {
-                    await self?.updatePurchasedProducts()
+                    await self.updatePurchasedProducts()
                     await transaction.finish()
                 }
             }

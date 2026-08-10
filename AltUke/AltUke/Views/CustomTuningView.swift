@@ -17,7 +17,22 @@ struct CustomTuningView: View {
 
     var body: some View {
         NavigationStack {
-            if storeManager.isPro {
+            if !storeManager.hasResolvedEntitlements {
+                ContentUnavailableView(
+                    "Checking Access",
+                    systemImage: "hourglass",
+                    description: Text("Verifying your Pro entitlement.")
+                )
+                .gothicBackground()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close") {
+                            dismiss()
+                        }
+                    }
+                }
+                .gothicToolbar()
+            } else if storeManager.isPro {
                 formContent
             } else {
                 ContentUnavailableView(
