@@ -151,7 +151,11 @@ struct HomeView: View {
     private var proSection: some View {
         Section {
             Button {
-                if storeManager.isPro {
+                // Until updatePurchasedProducts() finishes, purchasedProductIDs is
+                // empty and isPro reads false — routing on it alone sends a real Pro
+                // customer to the paywall. Send unresolved state to CustomTuningView,
+                // which already renders a checking state for exactly this window.
+                if !storeManager.hasResolvedEntitlements || storeManager.isPro {
                     showingCustomTuning = true
                 } else {
                     showingProUpgrade = true
@@ -175,7 +179,9 @@ struct HomeView: View {
 
                     Spacer()
 
-                    if !storeManager.isPro {
+                    // Same window: don't flash the PRO upsell badge at a Pro
+                    // customer before their entitlements have resolved.
+                    if storeManager.hasResolvedEntitlements && !storeManager.isPro {
                         HStack(spacing: 4) {
                             Image(systemName: "crown.fill")
                                 .font(.caption2)
