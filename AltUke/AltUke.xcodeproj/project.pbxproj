@@ -25,6 +25,9 @@
 		AA0016 /* ProUpgradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1016; };
 		AA0017 /* BuiltInTunings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1017; };
 		AA0018 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA1018; };
+		AA0019 /* GothicTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1019; };
+		AA0020 /* GothicComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1020; };
+		AA0021 /* ParchmentBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1021; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +49,9 @@
 		AA1016 /* ProUpgradeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProUpgradeView.swift; sourceTree = "<group>"; };
 		AA1017 /* BuiltInTunings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInTunings.swift; sourceTree = "<group>"; };
 		AA1018 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AA1019 /* GothicTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GothicTheme.swift; sourceTree = "<group>"; };
+		AA1020 /* GothicComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GothicComponents.swift; sourceTree = "<group>"; };
+		AA1021 /* ParchmentBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParchmentBackground.swift; sourceTree = "<group>"; };
 		AA2001 /* AltUke.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AltUke.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -113,8 +119,19 @@
 				AA1014 /* ChordDiagramView.swift */,
 				AA1015 /* CustomTuningView.swift */,
 				AA1016 /* ProUpgradeView.swift */,
+				AA4007 /* Theme */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		AA4007 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				AA1019 /* GothicTheme.swift */,
+				AA1020 /* GothicComponents.swift */,
+				AA1021 /* ParchmentBackground.swift */,
+			);
+			path = Theme;
 			sourceTree = "<group>";
 		};
 		AA4005 /* Data */ = {
@@ -219,6 +236,9 @@
 				AA0015 /* CustomTuningView.swift in Sources */,
 				AA0016 /* ProUpgradeView.swift in Sources */,
 				AA0017 /* BuiltInTunings.swift in Sources */,
+				AA0019 /* GothicTheme.swift in Sources */,
+				AA0020 /* GothicComponents.swift in Sources */,
+				AA0021 /* ParchmentBackground.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

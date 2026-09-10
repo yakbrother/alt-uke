@@ -27,20 +27,18 @@ struct Tuning: Identifiable, Equatable, Hashable, Codable {
 
     func notes(isLowG: Bool) -> [Note] {
         strings.enumerated().map { index, pitch in
-            let octave: Int
-            if index == 0 {
-                octave = isLowG ? 3 : 4
-            } else if index == 1 {
-                octave = 4
-            } else {
-                octave = 4
-            }
+            let octave = (index == 0 && isLowG) ? 3 : 4
             return Note(pitch: pitch, octave: octave)
         }
     }
 
     func noteAt(string: Int, fret: Int, isLowG: Bool) -> Note {
-        let openNote = notes(isLowG: isLowG)[string]
-        return openNote.transposed(by: fret)
+        let allNotes = notes(isLowG: isLowG)
+
+        guard string >= 0, string < allNotes.count else {
+            return Note(pitch: .c, octave: 4)
+        }
+
+        return allNotes[string].transposed(by: fret)
     }
 }

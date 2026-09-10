@@ -1,39 +1,54 @@
 import Foundation
 import StoreKit
 
+@MainActor
 @Observable
 final class StoreManager {
     private(set) var products: [Product] = []
     private(set) var purchasedProductIDs: Set<String> = []
     private(set) var isLoading = false
+    private(set) var productLoadFailed = false
+    private(set) var hasResolvedEntitlements = false
 
-    private let productIDs = ["com.altuke.pro"]
+    static let proProductID = "com.altuke.pro"
+    private let productIDs = [StoreManager.proProductID]
+
+    @ObservationIgnored private var transactionListener: Task<Void, Never>?
 
     var isPro: Bool {
-        purchasedProductIDs.contains("com.altuke.pro")
+        purchasedProductIDs.contains(Self.proProductID)
     }
 
     init() {
+        transactionListener = listenForTransactions()
+
         Task {
             await loadProducts()
             await updatePurchasedProducts()
         }
     }
 
-    @MainActor
+    deinit {
+        transactionListener?.cancel()
+    }
+
     func loadProducts() async {
         isLoading = true
+        productLoadFailed = false
 
         do {
             products = try await Product.products(for: productIDs)
         } catch {
+            productLoadFailed = true
+
+            #if DEBUG
             print("Failed to load products: \(error)")
+            #endif
         }
 
         isLoading = false
     }
 
-    @MainActor
     func purchase(_ product: Product) async throws -> Bool {
         let result = try await product.purchase()
 
@@ -55,20 +70,41 @@ final class StoreManager {
         }
     }
 
-    @MainActor
     func restorePurchases() async {
-        for await result in Transaction.currentEntitlements {
-            if case .verified(let transaction) = result {
-                purchasedProductIDs.insert(transaction.productID)
-            }
-        }
+        await updatePurchasedProducts()
     }
 
-    @MainActor
     private func updatePurchasedProducts() async {
+        defer { hasResolvedEntitlements = true }
+
+        var validIDs: Set<String> = []
+
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result {
-                purchasedProductIDs.insert(transaction.productID)
+                if transaction.revocationDate == nil {
+                    validIDs.insert(transaction.productID)
+                }
+            }
+        }
+
+        purchasedProductIDs = validIDs
+    }
+
+    private func listenForTransactions() -> Task<Void, Never> {
+        Task { [weak self] in
+            for await result in Transaction.updates {
+                if Task.isCancelled {
+                    return
+                }
+
+                guard let self else {
+                    return
+                }
+
+                if case .verified(let transaction) = result {
+                    await self.updatePurchasedProducts()
+                    await transaction.finish()
+                }
             }
         }
     }

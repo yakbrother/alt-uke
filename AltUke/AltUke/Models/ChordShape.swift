@@ -1,14 +1,11 @@
 import Foundation
 
 struct ChordShape: Identifiable, Equatable, Hashable {
-    let id: UUID
     let frets: [Int]
     let chord: Chord
 
-    init(frets: [Int], chord: Chord) {
-        self.id = UUID()
-        self.frets = frets
-        self.chord = chord
+    var id: String {
+        frets.map(String.init).joined(separator: ",") + "-" + chord.id
     }
 
     var minFret: Int {
@@ -61,15 +58,10 @@ struct ChordShape: Identifiable, Equatable, Hashable {
         score += openStringCount * 10
         score -= fretSpan * 5
         if barreInfo != nil {
-            score += 5
+            score -= 3
         }
         score -= maxFret
         return score
-    }
-
-    func displayFret(for string: Int) -> String {
-        let fret = frets[string]
-        return fret == 0 ? "O" : "\(fret)"
     }
 }
 
